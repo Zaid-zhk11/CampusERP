@@ -130,14 +130,36 @@ export function branchOf(branch: StructureBranch): StructureBranchDefinition {
   return STRUCTURE_BRANCHES.find((entry) => entry.id === branch) ?? STRUCTURE_BRANCHES[0]!;
 }
 
+function edgeKey(parent: string, child: string): string {
+  return `${parent}->${child}`;
+}
+
 /**
  * Every edge of both flows, for the lookups that do not draw buttons.
  *
- * `stepFor` and `inheritForeignKeys` work from the path rather than from a
- * flow: a room inherits its building from wherever the walk came through, and
- * that answer does not change when the tab is switched.
+ * `STRUCTURE_STEPS` stays a direct `flatMap` across `STRUCTURE_BRANCHES` (so the
+ * shared `institution -> campus` edge appears once per flow, matching
+ * `tests/unit/hierarchy.test.ts`). `STEP_MAP` deduplicates by edge key for O(1)
+ * lookups in `stepFor` and `inheritForeignKeys`.
  */
 export const STRUCTURE_STEPS: StructureStep[] = STRUCTURE_BRANCHES.flatMap((entry) => entry.steps);
+
+const STEP_MAP = new Map<string, StructureStep>();
+for (const step of STRUCTURE_STEPS) {
+  const key = edgeKey(step.parent, step.table);
+  if (!STEP_MAP.has(key)) STEP_MAP.set(key, step);
+}
+
+const BRANCH_CHILDREN = new Map<StructureBranch, Map<string, string[]>>();
+for (const branch of STRUCTURE_BRANCHES) {
+  const adjacency = new Map<string, string[]>();
+  for (const step of branch.steps) {
+    const list = adjacency.get(step.parent);
+    if (list) list.push(step.table);
+    else adjacency.set(step.parent, [step.table]);
+  }
+  BRANCH_CHILDREN.set(branch.id, adjacency);
+}
 
 export const STRUCTURE_OPTIONAL: Record<string, OptionalParent[]> = {
   building: [{ fk: 'land_id', from: 'land' }],
@@ -146,9 +168,7 @@ export const STRUCTURE_OPTIONAL: Record<string, OptionalParent[]> = {
 
 /** The tables that can be created directly under `table` in `branch`. */
 export function childrenOf(table: string, branch: StructureBranch): string[] {
-  return branchOf(branch)
-    .steps.filter((step) => step.parent === table)
-    .map((step) => step.table);
+  return BRANCH_CHILDREN.get(branch)?.get(table) ?? [];
 }
 
 /**
@@ -165,7 +185,7 @@ export function firstPk(pkCols: readonly string[]): string {
 
 /** The edge that puts `child` under `parent`, or null when there is none. */
 export function stepFor(parent: string, child: string): StructureStep | null {
-  return STRUCTURE_STEPS.find((step) => step.parent === parent && step.table === child) ?? null;
+  return STEP_MAP.get(edgeKey(parent, child)) ?? null;
 }
 
 /**

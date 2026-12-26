@@ -217,20 +217,21 @@ export const NAV_GROUPS: NavGroup[] = [
 /** Flat back-compat view of every nav item, in group order. */
 export const NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap((g) => [...g.items, ...(g.children ?? [])]);
 
-function itemVisible(i: NavItem, ctx: SimsContext): boolean {
+function itemVisible(i: NavItem, ctx: SimsContext, isGlobal: boolean): boolean {
   if (i.studentOnly) return ctx.student_id !== null;
   if (i.employeeOnly) return ctx.employee_id !== null;
   if (!i.module) return true;
-  if (i.globalOnly && !isGlobalScoped(ctx)) return false;
+  if (i.globalOnly && !isGlobal) return false;
   return canReadAnyModule(ctx, i.module) || (i.alsoStudent === true && ctx.student_id !== null);
 }
 
 /** Visible groups (empty groups dropped), item order preserved within each group. */
 export function visibleNavGroups(ctx: SimsContext): NavGroup[] {
+  const isGlobal = isGlobalScoped(ctx);
   const out: NavGroup[] = [];
   for (const g of NAV_GROUPS) {
-    const items = g.items.filter((i) => itemVisible(i, ctx));
-    const children = g.children?.filter((i) => itemVisible(i, ctx));
+    const items = g.items.filter((i) => itemVisible(i, ctx, isGlobal));
+    const children = g.children?.filter((i) => itemVisible(i, ctx, isGlobal));
     if (items.length > 0) out.push({ ...g, items, ...(children && children.length > 0 ? { children } : {}) });
   }
   return out;
