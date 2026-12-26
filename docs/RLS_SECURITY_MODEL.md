@@ -410,7 +410,7 @@ function, `auth_failure_record`, which has to be callable before sign-in.
 
 | # | Hole | Detail |
 |---|---|---|
-| S-1 | `REPORTING` is declared but unenforced | 11 permissions, 0 RLS policies, 0 functions that check them. `global_search` is `LANGUAGE sql, STABLE` — **not** `SECURITY DEFINER` — and checks no permission code. |
+| S-1 | `REPORTING` permissions now checked by `global_search` | 11 permissions, still 0 RLS policies, but migration `074_global_search_reporting_check.sql` redefines `global_search` to raise `42501 Not authorised (REPORTING.ALL.READ)` unless `sims_private.can_global(ARRAY['REPORTING.ALL.READ'])` passes, matching the `audit_get` pattern. It stays SECURITY INVOKER, so base-table RLS still decides the rows returned. |
 | S-2 | `has_any_grant()` ignores DENY | It answers "is this permission held at all", not "is it allowed here". Never use it as an authorisation decision. |
 | S-3 | `relforcerowsecurity` is `false` on all 213 tables | The table owner (`postgres`) bypasses RLS. That is correct for a migration/ops role, but it means the live database's owner can read everything by design. |
 | S-4 | `sims_private` has 0 policies | It is not exposed through the Data API and is granted to `postgres` only, so it relies on privilege separation rather than RLS. Six of its nine tables have no RLS enabled at all (`mfa_recovery_attempt`, `mfa_recovery_code`, `mfa_required_role`, `notification_dismissal`, `receipt_counter`, `student_service_request`). |
