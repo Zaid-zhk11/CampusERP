@@ -28,6 +28,19 @@ type Entry = {
 /** How many results are shown; arrow keys and typing narrow it anyway. */
 const MAX_RESULTS = 9;
 
+function scoreEntry(entry: Entry, q: string, tokens: string[]): number | null {
+  for (const token of tokens) {
+    if (!entry.haystack.includes(token)) return null;
+  }
+  const label = entry.label.toLowerCase();
+  if (label.startsWith(q)) return 0;
+  if (label.includes(q)) return 1;
+  const words = label.split(/[\s·\-_/]+/).filter(Boolean);
+  if (tokens.every((token) => words.some((word) => word.startsWith(token)))) return 2;
+  if (tokens.every((token) => label.includes(token))) return 3;
+  return 4;
+}
+
 function buildEntries(groups: NavGroup[]): Entry[] {
   const out: Entry[] = [];
   for (const group of groups) {
@@ -74,20 +87,13 @@ export function CommandPalette({ groups, onClose }: { groups: NavGroup[]; onClos
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
     const matches = q
       ? entries
-          .filter((e) => e.haystack.includes(q))
-          .sort((a, b) => {
-            // A page whose own name starts with what you typed beats one that
-            // only mentions it in its group; otherwise keep the sidebar order.
-            const score = (e: Entry) => {
-              const label = e.label.toLowerCase();
-              if (label.startsWith(q)) return 0;
-              if (label.includes(q)) return 1;
-              return 2;
-            };
-            return score(a) - score(b);
-          })
+          .map((entry) => ({ entry, score: scoreEntry(entry, q, tokens) }))
+          .filter((item): item is { entry: Entry; score: number } => item.score !== null)
+          .sort((a, b) => a.score - b.score)
+          .map((item) => item.entry)
       : entries;
 
     const list = matches.slice(0, MAX_RESULTS);
