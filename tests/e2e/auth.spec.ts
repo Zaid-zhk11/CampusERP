@@ -20,7 +20,7 @@ test.describe('route protection', () => {
   test('the sign-in page is reachable without a session', async ({ page }) => {
     await page.goto('/login');
     await expect(page).toHaveURL(/\/login/);
-    await expect(page.getByRole('heading', { name: 'SIMS' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'CampusERP' })).toBeVisible();
   });
 
   test('the sign-in page remembers where the visitor was going', async ({ page }) => {

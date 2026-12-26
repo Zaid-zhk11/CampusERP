@@ -81,7 +81,7 @@ function LoginCard({ next }: { next: string }) {
   return (
     <AuthFrame>
       <AuthMark />
-      <h1 className="font-serif text-3xl font-semibold tracking-tight">SIMS</h1>
+      <h1 className="font-serif text-3xl font-semibold tracking-tight">CampusERP</h1>
       <p className="mt-2 text-[15px] text-muted-foreground">Sign in with your college email to continue.</p>
 
       <form onSubmit={onSubmit} className="mt-8 space-y-5" noValidate>

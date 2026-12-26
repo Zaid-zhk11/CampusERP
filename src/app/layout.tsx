@@ -6,7 +6,7 @@ import '@fontsource-variable/source-serif-4';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: { default: 'SIMS · Campus ERP', template: '%s · SIMS' },
+  title: { default: 'CampusERP · SIMS', template: '%s · CampusERP' },
   description: 'Student Information Management System',
 };
 

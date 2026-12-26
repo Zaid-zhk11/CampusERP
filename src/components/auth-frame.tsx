@@ -15,8 +15,8 @@ export function AuthFrame({ children }: { children: React.ReactNode }) {
         <div className="flex items-center gap-3">
           <Crest className="h-10 w-10" />
           <div className="leading-tight">
-            <div className="font-serif text-xl font-semibold text-white">SIMS</div>
-            <div className="text-xs text-sidebar-muted">Campus ERP</div>
+            <div className="font-serif text-xl font-semibold text-white">CampusERP</div>
+            <div className="text-xs text-sidebar-muted">SIMS</div>
           </div>
         </div>
 
