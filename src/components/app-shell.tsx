@@ -48,7 +48,7 @@ function Breadcrumbs({ groups }: { groups: NavGroup[] }) {
   const detail = current && pathname !== current.href;
   return (
     <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
-      <Link href="/dashboard" className="hidden shrink-0 hover:text-foreground sm:inline">SIMS</Link>
+      <Link href="/dashboard" className="hidden shrink-0 hover:text-foreground sm:inline">CampusERP</Link>
       {current && (
         <>
           <ChevronRight className="hidden h-3.5 w-3.5 shrink-0 text-border-strong sm:block" aria-hidden />
@@ -147,8 +147,8 @@ function Brand() {
     <Link href="/dashboard" className="flex items-center gap-3 px-6 pb-4 pt-5">
       <Crest className="h-9 w-9 shrink-0" />
       <span className="leading-tight">
-        <span className="block font-serif text-[1.2rem] font-semibold tracking-tight text-white">SIMS</span>
-        <span className="block text-[11.5px] text-sidebar-muted">Campus ERP</span>
+        <span className="block font-serif text-[1.2rem] font-semibold tracking-tight text-white">CampusERP</span>
+        <span className="block text-[11.5px] text-sidebar-muted">SIMS</span>
       </span>
     </Link>
   );

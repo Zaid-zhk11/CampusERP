@@ -135,21 +135,20 @@ function edgeKey(parent: string, child: string): string {
 }
 
 /**
- * Every unique edge across both flows, for the lookups that do not draw buttons.
+ * Every edge of both flows, for the lookups that do not draw buttons.
  *
- * `stepFor` and `inheritForeignKeys` work from the path rather than from a
- * flow: a room inherits its building from wherever the walk came through, and
- * that answer does not change when the tab is switched.
+ * `STRUCTURE_STEPS` stays a direct `flatMap` across `STRUCTURE_BRANCHES` (so the
+ * shared `institution -> campus` edge appears once per flow, matching
+ * `tests/unit/hierarchy.test.ts`). `STEP_MAP` deduplicates by edge key for O(1)
+ * lookups in `stepFor` and `inheritForeignKeys`.
  */
-const STEP_MAP = new Map<string, StructureStep>();
-for (const branch of STRUCTURE_BRANCHES) {
-  for (const step of branch.steps) {
-    const key = edgeKey(step.parent, step.table);
-    if (!STEP_MAP.has(key)) STEP_MAP.set(key, step);
-  }
-}
+export const STRUCTURE_STEPS: StructureStep[] = STRUCTURE_BRANCHES.flatMap((entry) => entry.steps);
 
-export const STRUCTURE_STEPS: StructureStep[] = Array.from(STEP_MAP.values());
+const STEP_MAP = new Map<string, StructureStep>();
+for (const step of STRUCTURE_STEPS) {
+  const key = edgeKey(step.parent, step.table);
+  if (!STEP_MAP.has(key)) STEP_MAP.set(key, step);
+}
 
 const BRANCH_CHILDREN = new Map<StructureBranch, Map<string, string[]>>();
 for (const branch of STRUCTURE_BRANCHES) {
