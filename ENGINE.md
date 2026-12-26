@@ -43,6 +43,17 @@ Make sure bad data cannot get in, even if the form is skipped: tables, keys, con
 
 `student_service_request` lives in the private schema `sims_private`. The API cannot reach it; only `svc_request_create` and `svc_request_decide` can write it. Triggers `sims_guard_term_registration_hold` and `sims_guard_certificate_hold` refuse registrations and certificates while a fee hold is active, even through a direct insert.
 
+## Data integrity checklist
+
+Before opening a pull request, confirm the schema still guarantees:
+
+- **Keys and references:** primary and foreign keys hold, so a row can never point at a parent that does not exist.
+- **Constraints:** CHECK constraints reject invalid values (for example the fixed list on `student_financial_hold.hold_type`) even when the form is bypassed.
+- **Row-level security:** every public table has policies, so Engine 3 only ever receives rows the signed-in user may see.
+- **Guard triggers:** `sims_guard_term_registration_hold` and `sims_guard_certificate_hold` refuse registrations and certificates while a fee hold is active, including on direct inserts.
+- **Private writes:** `student_service_request` stays in `sims_private`, writable only through `svc_request_create` and `svc_request_decide` (Engine 2).
+- **Audit trail:** schema writes are recorded, and the demo data (`supabase/demo/demo-data.sql`) still loads from scratch via `npm run demo`.
+
 ## Check your work
 
 ```
