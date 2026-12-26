@@ -167,3 +167,9 @@ python tools/create_test_personas.py   # plan only; --apply to write
 
 The database password is read from the environment and is never stored in the
 repository.
+
+## Contributors
+
+Thanks to everyone who has contributed to this project:
+
+- [premdandin08-oss](https://github.com/premdandin08-oss)
