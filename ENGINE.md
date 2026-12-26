@@ -171,7 +171,7 @@ Prove the other three engines work, record what failed and why, and keep the ver
 
 | Path | What it is |
 | --- | --- |
-| `tests/unit/` | 38 unit tests (Vitest) |
+| `tests/unit/` | 97 unit tests (Vitest) |
 | `tests/db/` | 90 database tests (Vitest + PGlite) |
 | `tests/e2e/` | 114 browser tests (Playwright) |
 | `vitest.config.ts`, `playwright.config.ts` | Test settings |
